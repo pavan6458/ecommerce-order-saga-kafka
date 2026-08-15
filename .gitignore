@@ -3,12 +3,15 @@
 .env.*
 !.env.example
 
+<<<<<<< HEAD
 # TLS certificates — download per machine:
 #   ca.pem            Aiven console -> Kafka service -> CA certificate
 #   cockroach-ca.crt  only needed if Conduktor points at CockroachDB (it uses the local sidecar now)
 *.pem
 *.crt
 
+=======
+>>>>>>> e85349124f66eb0cf952229ee4d7b52a1c7d8933
 # Build output
 build/
 .gradle/
