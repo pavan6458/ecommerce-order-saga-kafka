@@ -1,4 +1,11 @@
 spring:
+  # Loads the repo-root .env as a properties file so ${VAR} placeholders resolve without
+  # needing an IDE plugin. Both paths are optional — whichever exists for the current
+  # working directory wins; real environment variables still take precedence.
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
   application:
     name: inventory
   datasource:
