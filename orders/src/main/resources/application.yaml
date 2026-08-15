@@ -12,6 +12,17 @@ spring:
     url: ${ORDERS_DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+    hikari:
+      # CockroachDB Basic scales to zero and culls idle connections, so a pooled connection
+      # can be dead by the time it is handed out. Recycle well before the server does, and
+      # keep idle ones warm rather than discovering they are closed mid-query.
+      max-lifetime: 240000        # 4 min — below the server-side cutoff
+      keepalive-time: 60000       # ping idle connections every minute
+      idle-timeout: 120000
+      connection-timeout: 30000
+      validation-timeout: 5000
+      maximum-pool-size: 5
+      minimum-idle: 1
   jpa:
     hibernate:
       ddl-auto: update

@@ -20,7 +20,7 @@ import java.util.UUID;
 public record CreateOrderLineItemRequest(
 
         @NotNull(message = "productId is required")
-        UUID productId,
+        String productId,
 
         @NotBlank(message = "productName is required")
         @Size(max = 255, message = "productName must be at most 255 characters")

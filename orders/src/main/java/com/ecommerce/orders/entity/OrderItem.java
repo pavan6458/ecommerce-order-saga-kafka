@@ -46,7 +46,7 @@ public class OrderItem {
     private Order order;
 
     @Column(name = "product_id", nullable = false, updatable = false)
-    private UUID productId;
+    private String productId;
 
     @Column(name = "product_name", length = 255, nullable = false, updatable = false)
     private String productName;

@@ -19,7 +19,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public OrderResponse createOrder(CreateOrderRequest request) {
         OrderResponse order = orderServiceHandler.createOrder(request);
-        orderMessageCreatePublisher.publish(order);
+        order.items().forEach(orderMessageCreatePublisher::publish);
         return order;
     }
 }

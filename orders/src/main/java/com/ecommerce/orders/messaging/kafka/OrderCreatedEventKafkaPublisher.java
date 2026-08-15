@@ -1,14 +1,23 @@
 package com.ecommerce.orders.messaging.kafka;
 
 import com.ecommerce.orders.config.OrderServiceConfigData;
+import com.ecommerce.orders.dto.OrderItemResponse;
 import com.ecommerce.orders.dto.OrderResponse;
 import com.ecommerce.orders.messaging.OrderMessageCreatePublisher;
 import lombok.AllArgsConstructor;
+import org.apache.kafka.clients.producer.ProducerRecord;
+import org.osgi.annotation.bundle.Header;
+import org.apache.kafka.common.header.internals.RecordHeader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
+
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.UUID;
 
 @Component
 @AllArgsConstructor
@@ -21,17 +30,16 @@ public class OrderCreatedEventKafkaPublisher implements OrderMessageCreatePublis
     private final ObjectMapper objectMapper;
 
     @Override
-    public void publish(OrderResponse orderResponse) {
+    public void publish(OrderItemResponse orderItemResponse) {
         String topic = orderServiceConfigData.getOrderTopicName();
-        String message = objectMapper.writeValueAsString(orderResponse);
+        String message = objectMapper.writeValueAsString(orderItemResponse);
 
-        // Keyed by order id so every event for one order lands on the same partition and stays
-        // ordered — Kafka only guarantees ordering within a partition, and a saga depends on it.
-        String key = orderResponse.id().toString();
+        String key = orderItemResponse.productId();
 
-        // send() is asynchronous: without this callback a broker rejection (missing topic, auth
-        // failure, timeout) is swallowed by the returned future and the publish silently no-ops.
-        kafkaTemplate.send(topic, key, message).whenComplete((result, ex) -> {
+        ProducerRecord<String, String> record =
+                new ProducerRecord<>(topic, key, message);
+
+        kafkaTemplate.send(record).whenComplete((result, ex) -> {
             if (ex != null) {
                 log.error("Failed to publish order {} to topic {}", key, topic, ex);
             } else {
