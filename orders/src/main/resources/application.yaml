@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: orders
+  datasource:
+    url: jdbc:postgresql://pet-buck-31974.j77.aws-ap-south-1.cockroachlabs.cloud:26257/orders
+    username: pavan
+    password: yVGN4Qzf8-YXM7itQpOn5w
+  jpa:
+    hibernate:
+      ddl-auto: create
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          lob:
+            non_contextual_creation: true
+
