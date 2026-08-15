@@ -1,0 +1,42 @@
+services:
+  postgresql:
+    image: postgres:16
+    hostname: postgresql
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: "conduktorconsole"
+      POSTGRES_USER: "conduktor"
+      POSTGRES_PASSWORD: "${CONDUKTOR_DB_PASSWORD:?set CONDUKTOR_DB_PASSWORD in .env}"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U conduktor -d conduktorconsole"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  conduktor-console:
+    image: conduktor/conduktor-console:1.46.2
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    ports:
+      - "8085:8080"
+    volumes:
+      - conduktor_data:/var/conduktor
+      - ./ca.pem:/etc/kafka/ca.pem:ro
+    environment:
+      CDK_DATABASE_URL: "postgresql://conduktor:${CONDUKTOR_DB_PASSWORD}@postgresql:5432/conduktorconsole"
+      CDK_CLUSTERS_0_ID: "aiven"
+      CDK_CLUSTERS_0_NAME: "Aiven Kafka"
+      CDK_CLUSTERS_0_COLOR: "#0013E7"
+      CDK_CLUSTERS_0_BOOTSTRAPSERVERS: "${KAFKA_BOOTSTRAP_SERVERS:?set KAFKA_BOOTSTRAP_SERVERS in .env}"
+      # Conduktor expects one Java-properties string here, not per-key _PROPERTIES_<KEY> vars.
+      CDK_CLUSTERS_0_PROPERTIES: |
+        security.protocol=SASL_SSL
+        sasl.mechanism=SCRAM-SHA-256
+        sasl.jaas.config=org.apache.kafka.common.security.scram.ScramLoginModule required username="${KAFKA_USERNAME:?set KAFKA_USERNAME in .env}" password="${KAFKA_PASSWORD:?set KAFKA_PASSWORD in .env}";
+        ssl.truststore.location=/etc/kafka/ca.pem
+        ssl.truststore.type=PEM
+volumes:
+  pg_data: {}
+  conduktor_data: {}

@@ -1,0 +1,24 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# TLS certificates — download per machine:
+#   ca.pem            Aiven console -> Kafka service -> CA certificate
+#   cockroach-ca.crt  only needed if Conduktor points at CockroachDB (it uses the local sidecar now)
+*.pem
+*.crt
+
+# Build output
+build/
+.gradle/
+out/
+bin/
+
+# IDE
+.idea/
+*.iml
+
+# OS
+Thumbs.db
+.DS_Store

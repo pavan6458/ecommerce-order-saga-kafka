@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: inventory
+  datasource:
+    url: ${INVENTORY_DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update
+server:
+  port: 8081

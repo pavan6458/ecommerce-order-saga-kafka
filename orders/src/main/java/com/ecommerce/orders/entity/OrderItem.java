@@ -11,22 +11,15 @@ import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * A single line of an {@link Order}.
- *
- * <p>{@code productName} and {@code unitPrice} are snapshots taken when the order was placed —
- * later catalog or pricing changes must not rewrite what the customer agreed to. Instances are
- * created through {@link Order#addItem} so the parent's total stays in sync.
- */
 @Entity
 @Table(
         name = "order_items",
@@ -36,7 +29,8 @@ import java.util.UUID;
         }
 )
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Setter
+@NoArgsConstructor
 public class OrderItem {
 
     private static final int AMOUNT_SCALE = 2;
@@ -46,7 +40,10 @@ public class OrderItem {
     @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
 
-    private String orderId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "order_id", nullable = false, updatable = false,
+            foreignKey = @ForeignKey(name = "fk_order_items_order"))
+    private Order order;
 
     @Column(name = "product_id", nullable = false, updatable = false)
     private UUID productId;
