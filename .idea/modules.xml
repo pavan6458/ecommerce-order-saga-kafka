@@ -3,6 +3,10 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/E commerce saga pattern.iml" filepath="$PROJECT_DIR$/.idea/E commerce saga pattern.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/inventory.main.iml" filepath="$PROJECT_DIR$/.idea/modules/inventory.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/inventory.test.iml" filepath="$PROJECT_DIR$/.idea/modules/inventory.test.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/orders.main.iml" filepath="$PROJECT_DIR$/.idea/modules/orders.main.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/orders.test.iml" filepath="$PROJECT_DIR$/.idea/modules/orders.test.iml" />
     </modules>
   </component>
 </project>
