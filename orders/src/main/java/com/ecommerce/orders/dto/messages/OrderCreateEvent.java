@@ -1,8 +1,6 @@
 package com.ecommerce.orders.dto.messages;
 
 import com.ecommerce.orders.dto.OrderItemResponse;
-import com.ecommerce.orders.entity.OrderItem;
-
 import java.math.BigDecimal;
 import java.util.UUID;
 

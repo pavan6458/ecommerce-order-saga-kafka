@@ -1,24 +1,15 @@
 package com.ecommerce.orders.messaging.kafka;
 
 import com.ecommerce.orders.config.OrderServiceConfigData;
-import com.ecommerce.orders.dto.OrderItemResponse;
-import com.ecommerce.orders.dto.OrderResponse;
 import com.ecommerce.orders.dto.messages.OrderCreateEvent;
 import com.ecommerce.orders.messaging.OrderMessageCreatePublisher;
 import lombok.AllArgsConstructor;
 import org.apache.kafka.clients.producer.ProducerRecord;
-import org.osgi.annotation.bundle.Header;
-import org.apache.kafka.common.header.internals.RecordHeader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
-
-import java.nio.charset.StandardCharsets;
-import java.util.List;
-import java.util.UUID;
 
 @Component
 @AllArgsConstructor
