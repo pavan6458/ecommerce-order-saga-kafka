@@ -19,7 +19,7 @@ public record ProductResponse(
 
     public static ProductResponse from(Product product) {
         return new ProductResponse(
-                product.getId(),
+                UUID.fromString(product.getId()),
                 product.getSku(),
                 product.getName(),
                 product.getDescription(),

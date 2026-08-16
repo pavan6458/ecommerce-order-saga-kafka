@@ -51,7 +51,7 @@ public class InventoryService {
 
     /** Every seller's stock for one product. */
     @Transactional(readOnly = true)
-    public List<InventoryResponse> listByProductId(UUID productId) {
+    public List<InventoryResponse> listByProductId(String productId) {
         return inventoryRepository.findByProductId(productId).stream().map(InventoryResponse::from).toList();
     }
 

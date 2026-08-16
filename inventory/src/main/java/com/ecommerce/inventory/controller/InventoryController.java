@@ -41,7 +41,7 @@ public class InventoryController {
 
     /** Every seller's stock for one product. */
     @GetMapping
-    public ResponseEntity<List<InventoryResponse>> listByProductId(@RequestParam UUID productId) {
+    public ResponseEntity<List<InventoryResponse>> listByProductId(@RequestParam String productId) {
         return ResponseEntity.ok(inventoryService.listByProductId(productId));
     }
 

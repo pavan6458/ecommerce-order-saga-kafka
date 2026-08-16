@@ -13,9 +13,6 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
     hikari:
-      # CockroachDB Basic scales to zero and culls idle connections, so a pooled connection
-      # can be dead by the time it is handed out. Recycle well before the server does, and
-      # keep idle ones warm rather than discovering they are closed mid-query.
       max-lifetime: 240000        # 4 min — below the server-side cutoff
       keepalive-time: 60000       # ping idle connections every minute
       idle-timeout: 120000
@@ -47,20 +44,20 @@ spring:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
       acks: all
-      retries: 5
+      batch-size: 32768
+      buffer-memory: 33554432
+      compression-type: snappy
       properties:
-        linger-ms: 10
-        batch-size: 32768
         enable.idempotence: true
+        linger.ms: 5
         max.in.flight.requests.per.connection: 5
         delivery.timeout.ms: 120000
         request.timeout.ms: 30000
         retry.backoff.ms: 1000
-        buffer.memory: 33554432
-        compression.type: snappy
+
 
 
 service:
   topic:
-    put:
+    post:
       order: orders_post_order.order

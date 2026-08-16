@@ -19,7 +19,7 @@ public interface InventoryRepository extends JpaRepository<Inventory, UUID> {
     boolean existsByOfferId(UUID offerId);
 
     /** Every seller's stock for one product. */
-    List<Inventory> findByProductId(UUID productId);
+    List<Inventory> findByProductId(String productId);
 
     @Query("SELECT i FROM Inventory i WHERE i.quantity <= i.minStockQuantity")
     List<Inventory> findLowStock();

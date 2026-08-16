@@ -7,7 +7,7 @@ import java.util.UUID;
 
 public record InventoryResponse(
         UUID id,
-        UUID productId,
+        String productId,
         String sku,
         String productName,
         UUID offerId,

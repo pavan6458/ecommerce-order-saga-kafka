@@ -35,9 +35,9 @@ public class Product {
     private static final int PRICE_SCALE = 2;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false, updatable = false)
-    private UUID id;
+    private String id;
 
     /** Immutable once created — enforced by convention in the service layer, not just {@code updatable = false}. */
     @Column(name = "sku", length = 50, nullable = false, updatable = false)
