@@ -3,6 +3,7 @@ package com.ecommerce.orders.messaging.kafka;
 import com.ecommerce.orders.config.OrderServiceConfigData;
 import com.ecommerce.orders.dto.OrderItemResponse;
 import com.ecommerce.orders.dto.OrderResponse;
+import com.ecommerce.orders.dto.messages.OrderCreateEvent;
 import com.ecommerce.orders.messaging.OrderMessageCreatePublisher;
 import lombok.AllArgsConstructor;
 import org.apache.kafka.clients.producer.ProducerRecord;
@@ -30,11 +31,10 @@ public class OrderCreatedEventKafkaPublisher implements OrderMessageCreatePublis
     private final ObjectMapper objectMapper;
 
     @Override
-    public void publish(OrderItemResponse orderItemResponse) {
+    public void publish(OrderCreateEvent orderCreateEvent) {
         String topic = orderServiceConfigData.getOrderTopicName();
-        String message = objectMapper.writeValueAsString(orderItemResponse);
-
-        String key = orderItemResponse.productId();
+        String message = objectMapper.writeValueAsString(orderCreateEvent);
+        String key = orderCreateEvent.productId();
 
         ProducerRecord<String, String> record =
                 new ProducerRecord<>(topic, key, message);
