@@ -1,0 +1,59 @@
+spring:
+  # Loads the repo-root .env as a properties file so ${VAR} placeholders resolve without
+  # needing an IDE plugin. Both paths are optional — whichever exists for the current
+  # working directory wins; real environment variables still take precedence.
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  application:
+    name: notification
+  datasource:
+    url: ${NOTIFICATION_DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      max-lifetime: 240000        # 4 min — below the server-side cutoff
+      keepalive-time: 60000       # ping idle connections every minute
+      idle-timeout: 120000
+      connection-timeout: 30000
+      validation-timeout: 5000
+      maximum-pool-size: 5
+      minimum-idle: 1
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+
+    properties:
+      security.protocol: SASL_SSL
+      sasl.mechanism: SCRAM-SHA-256
+      sasl.jaas.config: org.apache.kafka.common.security.scram.ScramLoginModule required username="${KAFKA_USERNAME}" password="${KAFKA_PASSWORD}";
+      ssl.truststore.location: ${KAFKA_TRUSTSTORE_LOCATION}
+      ssl.truststore.type: PEM
+
+    consumer:
+      group-id: notification
+      auto-offset-reset: earliest
+      enable-auto-commit: false   # offsets are committed by the container when the listener acks
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+    listener:
+      # The listener takes an Acknowledgment argument, which the container only populates
+      # under a MANUAL ack mode. Without this the invocation fails before the body runs.
+      ack-mode: MANUAL
+
+    # No producer block. This service never publishes: it is a downstream consumer, not a saga
+    # participant, and nothing anywhere waits on it.
+
+server:
+  port: 8086
+
+
+service:
+  topic:
+    order:
+      events: order.events

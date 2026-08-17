@@ -3,7 +3,6 @@ package com.ecommerce.inventory.dto;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Positive;
 
-/** Shared by the increase and decrease stock endpoints; each endpoint decides the sign, not the caller. */
 public record StockAdjustmentRequest(
 
         @Positive(message = "quantity must be greater than zero")

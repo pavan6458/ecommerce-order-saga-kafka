@@ -71,3 +71,11 @@ service:
   topic:
     post:
       order: orders_post_order.order
+    inventory:
+      out-of-stock: inventory_out_of_stock.order
+      reserved: inventory_reserved.order
+      release-command: inventory.release.command
+      released: inventory.released
+      catalogue-updated: inventory.catalogue.updated
+    vendor:
+      offers-published: vendor.offers.published

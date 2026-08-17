@@ -9,12 +9,9 @@ import com.ecommerce.inventory.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
-/**
- * Owns creation and mutation of {@link Product} — what is sold, not how many are in stock.
- * Stock lives in {@code Inventory} and is managed by {@link InventoryService}.
- */
 @Service
 public class ProductService {
 
@@ -26,16 +23,30 @@ public class ProductService {
 
     @Transactional
     public ProductResponse createProduct(CreateProductRequest request) {
+        return ProductResponse.from(create(
+                request.sku(), request.name(), request.description(), request.price()));
+    }
 
+    @Transactional
+    Product findOrCreateBySku(String sku, String name, String description, BigDecimal price) {
+        return productRepository.findBySku(sku)
+                .orElseGet(() -> create(sku, name, description, price));
+    }
+
+    private Product create(String sku, String name, String description, BigDecimal price) {
         Product product = new Product();
-        product.setSku(request.sku());
-        product.setName(request.name());
-        product.setDescription(request.description());
-        product.setPrice(request.price());
+        product.setId(generateProductId());
+        product.setSku(sku);
+        product.setName(name);
+        product.setDescription(description);
+        product.setPrice(price);
         product.setActive(true);
 
-        Product saved = productRepository.save(product);
-        return ProductResponse.from(saved);
+        return productRepository.save(product);
+    }
+
+    private String generateProductId() {
+        return "PRD-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
     }
 
     @Transactional(readOnly = true)
@@ -43,7 +54,6 @@ public class ProductService {
         return ProductResponse.from(getEntryOrThrow(id));
     }
 
-    /** sku is deliberately not touched here — see {@link UpdateProductRequest}. */
     @Transactional
     public ProductResponse updateProduct(UUID id, UpdateProductRequest request) {
         Product product = getEntryOrThrow(id);
@@ -70,7 +80,6 @@ public class ProductService {
         return ProductResponse.from(productRepository.save(product));
     }
 
-    /** Package-visible: used by {@link InventoryService} to resolve the product an offer belongs to. */
     @Transactional(readOnly = true)
     Product getEntryOrThrow(UUID id) {
         return productRepository.findById(id)

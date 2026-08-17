@@ -32,9 +32,12 @@ public class OrderCreatedEventKafkaPublisher implements OrderMessageCreatePublis
 
         kafkaTemplate.send(record).whenComplete((result, ex) -> {
             if (ex != null) {
-                log.error("Failed to publish order {} to topic {}", key, topic, ex);
+
+                log.error("Failed to publish line item for order {} (product {}) to topic {}",
+                        orderCreateEvent.orderId(), key, topic, ex);
             } else {
-                log.info("Published order {} to {}-{}@{}", key, topic,
+                log.info("Published line item for order {} (product {}) to {}-{}@{}",
+                        orderCreateEvent.orderId(), key, topic,
                         result.getRecordMetadata().partition(), result.getRecordMetadata().offset());
             }
         });

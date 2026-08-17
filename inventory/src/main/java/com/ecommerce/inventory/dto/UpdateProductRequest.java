@@ -9,7 +9,6 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-/** Deliberately excludes {@code sku} — it is immutable once the product is created. */
 public record UpdateProductRequest(
 
         @NotBlank(message = "name is required")

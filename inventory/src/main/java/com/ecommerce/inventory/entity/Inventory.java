@@ -22,11 +22,6 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * Stock held against a single offer. Kept out of {@link Product} because a product can be offered
- * by several sellers, each holding its own stock — the product row describes *what* is sold, this
- * row describes *how many* a given seller has.
- */
 @Entity
 @Table(
         name = "inventory",
@@ -51,18 +46,12 @@ public class Inventory {
             foreignKey = @ForeignKey(name = "fk_inventory_product"))
     private Product product;
 
-    /**
-     * The seller's offer this stock belongs to. Owned by another service — stored as a bare UUID
-     * with no FK, since that service's tables aren't in this database (database-per-service).
-     */
     @Column(name = "offer_id", nullable = false, updatable = false)
     private UUID offerId;
 
-    /** Never negative — enforced by the guarded conditional UPDATE in {@code InventoryRepository}. */
     @Column(name = "quantity", nullable = false)
     private int quantity;
 
-    /** Drives the low-stock flag/report only; does not block any write. */
     @Column(name = "min_stock_quantity", nullable = false)
     private int minStockQuantity;
 
@@ -74,11 +63,6 @@ public class Inventory {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    /**
-     * Optimistic lock for ordinary entity saves. Stock mutations go through the guarded
-     * conditional UPDATE instead, which bumps this same column directly in SQL so both mutation
-     * paths stay consistent.
-     */
     @Version
     @Column(name = "version", nullable = false)
     private Long version;

@@ -37,8 +37,14 @@ spring:
     consumer:
       group-id: orders
       auto-offset-reset: earliest
+      enable-auto-commit: false   # offsets are committed by the container when the listener acks
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+    listener:
+      # The listener takes an Acknowledgment argument, which the container only populates
+      # under a MANUAL ack mode. Without this the invocation fails before the body runs.
+      ack-mode: MANUAL
 
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
@@ -61,3 +67,29 @@ service:
   topic:
     post:
       order: orders_post_order.order
+    inventory:
+      out-of-stock: inventory_out_of_stock.order
+      reserved: inventory_reserved.order
+      release-command: inventory.release.command
+      released: inventory.released
+      catalogue-updated: inventory.catalogue.updated
+    vendor:
+      accept-command: vendor.accept.command
+      accepted: vendor.accepted
+      rejected: vendor.rejected
+      release-command: vendor.release.command
+    payment:
+      refund-command: payment.refund.command
+      refunded: payment.refunded
+    shipping:
+      create-command: shipping.create.command
+      created: shipping.created
+      creation-failed: shipping.creation-failed
+      cancel-command: shipping.cancel.command
+      cancelled: shipping.cancelled
+    invoice:
+      generate-command: invoice.generate.command
+      generated: invoice.generated
+      generation-failed: invoice.generation-failed
+    order:
+      events: order.events

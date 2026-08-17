@@ -54,17 +54,20 @@ public class OrderItem {
     @Column(name = "quantity", nullable = false)
     private int quantity;
 
-    /** Snapshot of the price at purchase time. */
     @Column(name = "unit_price", nullable = false, precision = 12, scale = AMOUNT_SCALE, updatable = false)
     private BigDecimal unitPrice;
 
-    /** {@code quantity × unitPrice}, materialized so reporting does not have to recompute it. */
     @Column(name = "total_price", nullable = false, precision = 12, scale = AMOUNT_SCALE)
     private BigDecimal totalPrice;
+
+    @Column(name = "reserved", columnDefinition = "boolean not null default false")
+    private boolean reserved;
+
+    @Column(name = "offer_id")
+    private UUID offerId;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
-
 
 }

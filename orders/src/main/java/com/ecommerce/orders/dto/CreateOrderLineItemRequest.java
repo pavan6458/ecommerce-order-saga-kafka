@@ -11,12 +11,6 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-/**
- * The {@code quantity}/{@code unitPrice} upper bounds exist to keep {@code quantity * unitPrice}
- * well inside {@code orders.total_amount DECIMAL(12,2)} (max ~9,999,999,999.99) even when summed
- * across several line items — without them, an oversized value passes {@code @Positive} /
- * {@code @DecimalMin} but overflows the column at insert time instead of failing validation.
- */
 public record CreateOrderLineItemRequest(
 
         @NotNull(message = "productId is required")
