@@ -4,8 +4,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.ForeignKey;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
@@ -35,11 +33,9 @@ public class Product {
     private static final int PRICE_SCALE = 2;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "id", nullable = false, updatable = false)
     private String id;
 
-    /** Immutable once created — enforced by convention in the service layer, not just {@code updatable = false}. */
     @Column(name = "sku", length = 50, nullable = false, updatable = false)
     private String sku;
 
@@ -49,11 +45,9 @@ public class Product {
     @Column(name = "description", columnDefinition = "text")
     private String description;
 
-
     @Column(name = "price", nullable = false, precision = 10, scale = PRICE_SCALE)
     private BigDecimal price;
 
-    /** Inactive products cannot have stock decreased — enforced in the guarded UPDATE in {@code InventoryRepository}. */
     @Column(name = "active", nullable = false)
     private boolean active;
 
@@ -65,7 +59,6 @@ public class Product {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    /** Optimistic lock for entity saves (e.g. edits to price or name via {@code save()}). */
     @Version
     @Column(name = "version", nullable = false)
     private Long version;

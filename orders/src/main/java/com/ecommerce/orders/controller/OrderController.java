@@ -28,8 +28,6 @@ import java.util.UUID;
 @RequestMapping("/api/v1/orders")
 public class OrderController {
 
-    /** Creation goes through {@link OrderService} so the Kafka event is published; the remaining
-     *  read/status operations aren't on that interface yet and still call the handler directly. */
     private final OrderService orderService;
     private final OrderServiceHandler orderServiceHandler;
 
@@ -54,7 +52,6 @@ public class OrderController {
         return ResponseEntity.ok(orderServiceHandler.getOrderByNumber(orderNumber));
     }
 
-    /** Scoped by {@code customerId} because that's what {@code OrderRepository} exposes — there is no admin/find-all query. */
     @GetMapping
     public ResponseEntity<Page<OrderResponse>> listOrders(
             @RequestParam UUID customerId,

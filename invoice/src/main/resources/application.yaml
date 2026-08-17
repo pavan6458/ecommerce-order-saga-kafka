@@ -1,0 +1,86 @@
+spring:
+  # Loads the repo-root .env as a properties file so ${VAR} placeholders resolve without
+  # needing an IDE plugin. Both paths are optional — whichever exists for the current
+  # working directory wins; real environment variables still take precedence.
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  application:
+    name: invoice
+  datasource:
+    url: ${INVOICE_DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      max-lifetime: 240000        # 4 min — below the server-side cutoff
+      keepalive-time: 60000       # ping idle connections every minute
+      idle-timeout: 120000
+      connection-timeout: 30000
+      validation-timeout: 5000
+      maximum-pool-size: 5
+      minimum-idle: 1
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+
+    properties:
+      security.protocol: SASL_SSL
+      sasl.mechanism: SCRAM-SHA-256
+      sasl.jaas.config: org.apache.kafka.common.security.scram.ScramLoginModule required username="${KAFKA_USERNAME}" password="${KAFKA_PASSWORD}";
+      ssl.truststore.location: ${KAFKA_TRUSTSTORE_LOCATION}
+      ssl.truststore.type: PEM
+
+    consumer:
+      group-id: invoice
+      auto-offset-reset: earliest
+      enable-auto-commit: false   # offsets are committed by the container when the listener acks
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+    listener:
+      # The listener takes an Acknowledgment argument, which the container only populates
+      # under a MANUAL ack mode. Without this the invocation fails before the body runs.
+      ack-mode: MANUAL
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      batch-size: 32768
+      buffer-memory: 33554432
+      compression-type: snappy
+      properties:
+        enable.idempotence: true
+        linger.ms: 5
+        max.in.flight.requests.per.connection: 5
+        delivery.timeout.ms: 120000
+        request.timeout.ms: 30000
+        retry.backoff.ms: 1000
+
+server:
+  port: 8085
+
+
+service:
+  topic:
+    invoice:
+      generate-command: invoice.generate.command
+      generated: invoice.generated
+      generation-failed: invoice.generation-failed
+
+# Tax rates per destination country. An order billed to a country that is not listed cannot be
+# invoiced, which is what makes the last step's failure reproducible.
+#
+# Deliberately narrower than the shipping service's serviceable-countries list: DE and FR ship
+# fine and then fail here. Without that gap the two failure paths could never be triggered
+# independently, and the deepest compensation in the saga would be untestable.
+invoice:
+  tax:
+    rates:
+      IN: 18.00
+      US: 0.00
+      GB: 20.00

@@ -10,17 +10,13 @@ import jakarta.validation.constraints.Pattern;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Inbound payload for {@code POST /api/v1/orders}.
- *
- * <p>{@link ShippingAddress} is reused as-is rather than duplicated into a request-only type:
- * it is already a plain, self-validating value object with no persistence concerns leaking
- * through it, so a parallel {@code ShippingAddressRequest} would just be a field-for-field copy.
- */
 public record CreateOrderRequest(
 
         @NotNull(message = "customerId is required")
         UUID customerId,
+
+        @NotNull(message = "paymentId is required — take payment before creating the order")
+        UUID paymentId,
 
         @NotNull(message = "shippingAddress is required")
         @Valid

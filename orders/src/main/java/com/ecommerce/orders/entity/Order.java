@@ -89,4 +89,16 @@ public class Order {
     @Column(name = "correlation_id", nullable = false, updatable = false)
     private UUID correlationId;
 
+    @Column(name = "payment_id", updatable = false)
+    private UUID paymentId;
+
+    @Column(name = "awaiting_inventory_release", columnDefinition = "boolean not null default false")
+    private boolean awaitingInventoryRelease;
+
+    @Column(name = "awaiting_payment_refund", columnDefinition = "boolean not null default false")
+    private boolean awaitingPaymentRefund;
+
+    @Column(name = "awaiting_shipment_cancel", columnDefinition = "boolean not null default false")
+    private boolean awaitingShipmentCancel;
+
 }

@@ -2,11 +2,6 @@ package com.ecommerce.orders.domain;
 
 import lombok.Getter;
 
-/**
- * Raised when something tries to move an order into a state that is not reachable from its
- * current one — a saga step arriving out of order, or a client attempting to set the status
- * directly.
- */
 @Getter
 public class IllegalOrderStateTransitionException extends RuntimeException {
 

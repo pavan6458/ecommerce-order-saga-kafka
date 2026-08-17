@@ -17,6 +17,7 @@ public record OrderResponse(
         BigDecimal totalAmount,
         String currency,
         ShippingAddress shippingAddress,
+        UUID paymentId,
         List<OrderItemResponse> items,
         Instant createdAt
 ) {
@@ -30,6 +31,7 @@ public record OrderResponse(
                 order.getTotalAmount(),
                 order.getCurrency(),
                 order.getShippingAddress(),
+                order.getPaymentId(),
                 order.getItems().stream().map(OrderItemResponse::from).toList(),
                 order.getCreatedAt()
         );

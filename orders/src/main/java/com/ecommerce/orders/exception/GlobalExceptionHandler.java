@@ -64,11 +64,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
 
-    /**
-     * Thrown by Spring Data when a request's {@code sort} parameter names a property that
-     * doesn't exist on the queried entity (e.g. Swagger UI's un-edited {@code sort=["ASC"]}
-     * placeholder) — client error, not a server fault.
-     */
     @ExceptionHandler(InvalidDataAccessApiUsageException.class)
     public ResponseEntity<ErrorResponse> handleInvalidDataAccessApiUsage(InvalidDataAccessApiUsageException ex) {
         log.warn("Invalid data access API usage", ex);

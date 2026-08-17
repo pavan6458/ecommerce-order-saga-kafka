@@ -4,13 +4,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import java.util.Objects;
 
-/**
- * Immutable snapshot of where an order ships, stored as JSONB on {@code orders.shipping_address}.
- *
- * <p>It is a snapshot on purpose: the customer's address book may change later, but the address
- * an order shipped to must not. Unknown properties are ignored so rows written by an older
- * version of this service stay readable.
- */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record ShippingAddress(
         String recipientName,
